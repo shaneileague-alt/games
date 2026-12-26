@@ -1,0 +1,134 @@
+:root{color-scheme:dark;--felt:#000;--panel:#1b1b1f;--cream:#fff6e3;--gold:#ffc83d;--ink:#2c1a17}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--felt);color:var(--cream);font:600 16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#home,#gallery{background:#000}
+header{width:100%;max-width:620px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+header h1{font-size:clamp(25px,7vw,36px);text-align:center;flex:1}
+.round{width:46px;height:46px;border-radius:50%;background:#ffffff1c;display:grid;place-items:center;flex:none}
+.round:active{background:#ffffff3d}
+.foot{width:100%;max-width:460px;flex:none;display:flex;flex-direction:column;gap:12px;align-items:center}
+.big{background:var(--gold);color:var(--ink);border-radius:16px;padding:9px 34px 11px;min-height:54px;min-width:210px;box-shadow:0 5px 0 #c58a10;line-height:1.2}
+.big b{display:block;font:400 23px/1.15 "Yeseva One",Georgia,serif}
+.big span{font-size:14px;font-weight:800}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #c58a10}
+.plain{min-height:46px;padding:8px 18px;border-radius:12px;background:#fff2;font-weight:800}
+
+/* accueil */
+#shelf{display:flex;gap:18px;font-weight:800;font-size:17px;flex:none}
+#shelf span{display:flex;align-items:center;gap:4px}
+.medal{display:inline-block;width:28px;height:28px;background:center/contain no-repeat;flex:none}
+#levels{flex:1;min-height:0;width:100%;max-width:640px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;align-content:start;grid-auto-rows:max-content;padding:4px;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#fff4 #0000}
+#levels button{position:relative;aspect-ratio:2/3;border-radius:10px;padding:0;background-size:100% 100%;background-repeat:no-repeat}
+#levels b{position:absolute;left:5px;top:5px;min-width:24px;padding:1px 6px;border-radius:20px;background:#000b;font-size:13px;line-height:1.4;text-align:center}
+#levels .medal{position:absolute;right:2px;bottom:3px;width:44%;height:auto;aspect-ratio:1}
+#levels .ok{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;background:#2fa84f;box-shadow:0 0 0 2px #fff;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+#levels .now{background:var(--gold);color:var(--ink);display:grid;place-items:center}
+#levels .now b{background:none;font-size:17px;left:3px}
+#levels .now svg{width:46%;height:auto;fill:currentColor}
+#levels .dark b{inset:0;margin:auto;width:max-content;height:max-content;background:#1b1b1f;color:var(--cream);font-size:18px}
+#diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;background:var(--panel);padding:4px;border-radius:14px}
+#diffs button{border-radius:11px;padding:7px 2px;font-size:14px;font-weight:800;line-height:1.2;min-height:46px}
+#diffs .medal{display:block;margin:0 auto 2px}
+#diffs small{display:block;font-size:13px;font-weight:600}
+#diffs [aria-checked=true]{background:var(--cream);color:var(--ink)}
+
+/* jeu */
+#game{background:var(--felt);transition:background-color .5s}
+.lvl{text-align:center;font-weight:800}
+.bar{display:block;width:120px;height:6px;border-radius:4px;background:#fff3;margin:4px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s}
+#stage{flex:1;width:100%;min-height:0;display:grid;place-items:center}
+#board{position:relative;touch-action:none;cursor:grab}
+#board:active{cursor:grabbing}
+#slots,#cards,#drag{position:absolute;inset:0}
+#slots{background-image:linear-gradient(#0000,#0000);opacity:.9}
+#drag{pointer-events:none;z-index:5;will-change:transform}
+#drag:not(:empty){filter:drop-shadow(0 7px 7px #0007)}
+.card{position:absolute;left:0;top:0}
+.red{background-image:var(--back-red)!important}
+.dark{background-image:var(--back-dark)!important}
+.card.move{transition:transform .24s cubic-bezier(.2,.8,.3,1.08);z-index:3}
+.in,.face,.card .back{position:absolute;inset:0}
+.face{background-origin:border-box;background-repeat:no-repeat;border:1.5px solid #ece6da}
+.card .back{inset:1px;border:1px solid #fff;border-radius:4px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#peekImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:8;border-radius:6px}
+#shine{position:absolute;inset:0;overflow:hidden;z-index:7;pointer-events:none;border-radius:6px}
+#shine::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:45%;background:linear-gradient(100deg,#fff0,#fffb,#fff0);transform:translateX(-260%) skewX(-14deg)}
+#shine.go::after{animation:shine 1s .1s ease-in-out}
+@keyframes shine{to{transform:translateX(420%) skewX(-14deg)}}
+#banner{position:absolute;left:0;right:0;top:44%;z-index:20;background:#a5141ee8;text-align:center;font:400 32px/1.1 "Yeseva One",Georgia,serif;padding:14px;pointer-events:none}
+#tools{display:flex;gap:8px;width:100%;justify-content:center}
+#tools button{flex:1;max-width:128px;min-height:56px;border-radius:14px;background:#0003;font-size:14px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}
+#game .round,#tools button{background:#ffffff1c}
+#tools button:active,#peek.on{background:#ffffff3d}
+#tools button:disabled{opacity:.4}
+#win{text-align:center}
+#win h2{font-size:26px}
+#win p{margin:4px 0 12px}
+#game .foot{position:relative;min-height:56px}
+#win.float{position:absolute;left:-12px;right:-12px;bottom:0;z-index:9;padding:34px 12px 4px;background:linear-gradient(#0000,#000c 34%,#000)}
+#wMedal{width:58px;height:58px}
+#unfull{display:none!important}
+#board{will-change:transform}
+.petal{position:fixed;z-index:30;width:11px;height:15px;border-radius:80% 0 80% 20%;pointer-events:none;left:0;top:0}
+
+/* galerie */
+#gGrid,.sheet,.pic{scrollbar-width:thin;scrollbar-color:#fff6 #0000}
+#gGrid{flex:1;min-height:0;grid-auto-rows:max-content;width:100%;max-width:760px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px;align-content:start;touch-action:pan-y}
+#gGrid button,#gGrid i{aspect-ratio:2/3;border-radius:8px;padding:0;overflow:hidden;border:2px solid #fff;display:block}
+#gGrid img{width:100%;height:100%;object-fit:cover;display:block}
+#gGrid i{border-color:#fff4;opacity:.75}
+#gCount{min-width:46px;text-align:right;font-weight:800}
+.over{position:fixed;inset:0;z-index:40;background:#000000e0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+.pic{flex:0 1 auto;height:76%;width:100%;overflow:auto;display:grid;place-items:center;touch-action:pan-y}
+#meme{background:var(--felt)}
+#meme .pic{flex:1;min-height:0}
+.pic img{max-width:100%;max-height:100%;min-height:0;border-radius:8px;cursor:zoom-in}
+.pic:not(:has(.wide)){grid-template-rows:minmax(0,1fr)}
+.pic img.wide{width:100%;max-width:900px;max-height:none;cursor:zoom-out}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;max-width:360px;background:var(--panel);padding:4px;border-radius:14px;flex:none}
+.tabs button{min-height:44px;border-radius:11px;font-weight:800}
+.tabs [aria-selected=true]{background:var(--cream);color:var(--ink)}
+textarea{width:100%;font:600 16px/1.35 ui-monospace,monospace;color:var(--cream);background:#000;border:1px solid #fff5;border-radius:10px;padding:8px;resize:none;user-select:text;-webkit-user-select:text}
+.sheet label{font-weight:800}
+.over p{margin:0;max-width:46ch}
+.row{display:flex;gap:12px;align-items:center}
+.sheet{background:var(--panel);border-radius:20px;padding:22px;width:100%;max-width:430px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;text-align:left}
+.sheet .big{align-self:center}
+.sheet ul{padding-left:18px;font-size:13px;overflow-wrap:anywhere;user-select:text}
+.sheet a{color:var(--gold)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+
+/* téléphone : le puzzle prend toute la largeur */
+@media(max-width:600px){
+#game{padding-left:2px;padding-right:2px}
+#game header{padding:0 10px}
+#game .foot{padding:0 10px}
+}
+
+/* plein écran : l'image prend toute la place, boutons tout petits */
+.zen #game{padding:max(4px,env(safe-area-inset-top)) 0 max(4px,env(safe-area-inset-bottom));gap:4px}
+.zen #game header{display:none}
+.zen #tools{gap:16px}
+.zen #unfull{display:flex!important}
+.zen #tools button{flex:none;width:56px;min-height:56px;border-radius:50%;padding:0}
+.zen #tools svg{width:26px;height:26px}
+.zen #tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.zen #win p{margin:2px 0 6px}.zen #win h2{font-size:20px}.zen #wMedal{width:40px;height:40px}
+@media(min-aspect-ratio:5/6){
+.zen #game .foot{position:absolute;min-height:0;right:8px;bottom:8px;width:auto;z-index:9}
+.zen #tools{flex-direction:column;gap:10px}
+.zen #win.float{position:static}
+.zen #tools button{width:48px;min-height:48px}
+.zen #win{max-width:220px;background:#000c;border-radius:14px;padding:10px}
+}
+
+#gallery .tabs{display:none}

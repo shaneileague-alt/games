@@ -1,0 +1,55 @@
+:root{color-scheme:dark;--bg:#121314;--panel:#212325;--text:#eceae5;--soft:#a3a29d;--gold:#e3bd6a;--ink:#1d1e20}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:600 16px/1.4 "Nunito Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:800;line-height:1.15}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{--w:min(100vw - 12px,max(280px,100dvh - 258px),560px);width:var(--w);min-height:100dvh;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:max(6px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:24px;flex:1;padding-left:4px}
+.plain{min-height:44px;padding:6px 14px;border-radius:10px;background:var(--panel);font-weight:800}
+#new{display:flex;align-items:center;gap:6px;font-size:17px}#new svg{width:18px}
+#board{width:var(--w);height:var(--w);flex:none;display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));background:var(--ink);border-radius:6px;overflow:hidden}
+#board button{position:relative;background:#f4f2ed;color:#2559a8;font:800 calc(var(--w)*.07)/1 "Nunito Sans",system-ui,sans-serif;border:solid #c9c6be;border-width:0 1px 1px 0;display:grid;place-items:center;overflow:hidden}
+#board .r{border-right:2px solid var(--ink)}#board .b{border-bottom:2px solid var(--ink)}
+#board .e{border-right:0}#board .f{border-bottom:0}
+#board .given{color:var(--ink)}
+#board .peer{background:#e4e1d9}
+#board .same{background:#ecd6a3}
+#board .sel{background:var(--gold)}
+#board .bad{background:#b5434a;color:#fff}
+#board .bad.sel{box-shadow:inset 0 0 0 3px var(--gold)}
+#board button:focus-visible{outline:0}
+#board i{position:absolute;inset:3%;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));place-items:center;font:800 calc(var(--w)*.032)/1 "Nunito Sans",sans-serif;color:#5a5c60}
+#board .hi{color:#fff;background:#2559a8;border-radius:3px;width:100%;height:100%;display:grid;place-items:center}
+#board .hi:empty{background:none}
+#play{display:flex;flex-direction:column;gap:8px}
+#tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tools button{min-height:52px;border-radius:10px;font-size:14px;line-height:1.2;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#tools [aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#pad button{height:54px;border-radius:10px;background:var(--panel);font-size:26px;font-weight:800;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#pad small{font-size:13px;font-weight:600;line-height:1.1;color:var(--soft)}
+#pad button:active,#tools button:active,.plain:active{background:#3a3d40}
+#pad button:disabled,#over:disabled{opacity:.3;cursor:default}
+.big{background:var(--gold);color:var(--ink);border-radius:12px;min-height:52px;padding:6px 32px;font-weight:800;font-size:18px}
+#win{text-align:center;padding:16px 0}#win h2{font-size:26px}#win p{margin:4px 0 16px;color:var(--soft)}
+#ask{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px}
+#ask>div{background:var(--panel);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;text-align:center;width:min(100%,320px)}#ask h2{font-size:22px}#ask .plain{background:#34373a}
+#list{position:fixed;inset:0;background:var(--bg)}
+#list>div{height:100%;max-width:600px;margin:auto;display:flex;flex-direction:column;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px max(6px,env(safe-area-inset-bottom))}
+#list h2{font-size:22px;flex:1}#count{color:var(--soft)}
+#diffs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#diffs button{font-size:15px;min-height:44px;border-radius:10px;background:var(--panel)}
+#all{flex:1;overflow-y:auto;padding:0 3px 12px;scrollbar-color:#fff3 #0000}
+#all h3{font-size:16px;color:var(--soft);padding:12px 0 8px}
+#all>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}
+#all button{height:48px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:2px}
+#all .on{box-shadow:inset 0 0 0 1.5px var(--soft)}#all .ok{color:var(--gold)}
+#all .now{background:var(--text);color:var(--ink)}#all svg{width:14px;stroke-width:3.5}
+#more{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #34373a;padding-top:4px}
+#more button{min-height:44px;font-size:15px;color:var(--soft)}
+@media(min-height:760px){#pad button{height:62px}}

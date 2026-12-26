@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card puzzle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Card puzzle">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<main id="home" class="screen">
+  <header>
+    <button id="openGallery" class="round" aria-label="My collection"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2" transform="rotate(-8 8 12)"/><rect x="10" y="4" width="11" height="15" rx="2" transform="rotate(8 15 12)"/></svg></button>
+    <h1>Card puzzle</h1>
+    <button id="openMenu" class="round" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4"/><circle cx="16" cy="12" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button>
+  </header>
+  <div id="shelf"></div>
+  <div id="levels"></div>
+  <div class="foot">
+    <div id="diffs" role="radiogroup" aria-label="Difficulty"></div>
+    <button id="play" class="big"><b id="playWord">Play</b><span id="playSub"></span></button>
+  </div>
+</main>
+
+<main id="game" class="screen" hidden>
+  <header>
+    <button id="back" class="round" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="lvl"><b id="lvlName"></b><i class="bar"><i id="prog"></i></i></div>
+    <button id="full" class="round" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+    <button id="openMenu2" class="round" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4"/><circle cx="16" cy="12" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button>
+  </header>
+  <div id="stage"><div id="board"><div id="slots"></div><div id="cards"></div><div id="drag"></div><img id="peekImg" alt="" hidden><div id="shine"></div></div></div>
+  <div id="banner" hidden></div>
+  <div class="foot">
+    <div id="tools">
+      <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-3"/></svg><span>Undo</span></button>
+      <button id="peek"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Picture</span></button>
+      <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.500c1 1 1 1.500 1 2.500h6c0-1 0-1.500 1-2.500A6 6 0 0012 3z"/></svg><span>Hint</span></button>
+      <button id="unfull"><svg viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg><span>Exit full screen</span></button>
+    </div>
+    <div id="win" hidden><i id="wMedal" class="medal" role="img"></i><h2 id="wTitle"></h2><p id="wInfo"></p><button id="next" class="big"><b id="nextGo">Next level</b></button></div>
+  </div>
+</main>
+
+<main id="meme" class="screen" hidden>
+  <header><h1 id="mmTitle"></h1></header>
+  <div class="pic"><img id="mmImg" alt=""></div>
+  <button id="mmNext" class="big"><b>Next level</b></button>
+</main>
+
+<main id="gallery" class="screen" hidden>
+  <header>
+    <button id="gBack" class="round" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1>My collection</h1><span id="gCount"></span>
+  </header>
+  <div class="tabs" role="tablist"><button id="tabImg" role="tab">Pictures</button><button id="tabMeme" role="tab">Memes</button></div>
+  <div id="gGrid"></div>
+</main>
+
+<div id="viewer" class="over" hidden><div class="pic"><img id="vImg" alt=""></div><p id="vText"></p><div class="row"><button id="vPlay" class="big"><b>Play again</b></button><button id="vClose" class="plain">Close</button></div></div>
+
+<div id="menu" class="over" hidden><div class="sheet">
+  <h2>Settings</h2>
+  <button id="openSave" class="plain">Save</button>
+  <button id="reshuffle" class="plain">Shuffle this puzzle again</button>
+  <h3>How to play</h3>
+  <p>Drag a card onto another to swap them. Two cards that touch in the picture lock together, and the group moves as one. Careful: dropping a group on another one can break it.</p>
+  <p>All levels are open: tap any number to play it. A puzzle you leave unfinished waits for you on its level.</p>
+  <p>Easy earns a bronze medal, Normal a silver one and Hard a gold one. Every fifth level is a challenge, with up to 112 pieces, and earns a trophy.</p>
+  <details><summary>Picture credits</summary><ul id="credits"></ul></details>
+  <button id="mClose" class="big"><b>Close</b></button>
+</div></div>
+<div id="saveSheet" class="over" hidden><div class="sheet">
+  <h2>Save</h2>
+  <p id="saveMsg" role="status"></p>
+  <label for="code">Your code, to continue on another phone or a computer</label>
+  <textarea id="code" readonly rows="3"></textarea>
+  <button id="copy" class="plain">Copy the code</button>
+  <label for="codeIn">Continue with a code (replaces the game on this device)</label>
+  <textarea id="codeIn" rows="3" placeholder="PUZZLE2…" autocomplete="off" spellcheck="false"></textarea>
+  <button id="loadCode" class="plain">Continue this game</button>
+  <button id="sClose" class="big"><b>Close</b></button>
+</div></div>
+<script src="memes.js"></script>
+<script src="images.js"></script>
+<script src="jeu.js"></script>
+<script>window.GAME = {"name": "puzzle", "files": ["minis.webp", "img/fuji5.webp", "img/bled7.webp", "img/riquewihr_3.webp", "img/eiffel9.webp", "img/plovdiv7.webp", "img/taj7.webp", "img/breton_0.webp", "img/matterhorn8.webp", "img/breton0.webp", "img/g27.webp", "img/budapest3.webp", "img/torres6.webp", "img/hallstatt4.webp", "img/ecosse_7.webp", "img/venise_9.webp", "img/g25.webp", "img/amalfi3.webp", "img/c41.webp", "img/bgq2_9.webp", "img/sintra2.webp", "img/g35.webp", "img/chefchaouen5.webp", "img/moraine4.webp", "img/angkor6.webp", "img/kimono_6.webp", "img/amalfi0.webp", "img/montstmichel8.webp", "img/c48.webp", "img/matterhorn2.webp", "img/fuji7.webp", "img/amalfi7.webp", "img/cappadoce_7.webp", "img/colmar0.webp", "img/martenitsa_3.webp", "img/g32.webp", "img/bruges_1.webp", "img/panda_8.webp", "img/c6.webp", "img/borabora8.webp", "img/rocamadour_6.webp", "img/marrakech4.webp", "img/basile6.webp", "img/everest8.webp", "img/breton_7.webp", "img/sagrada1.webp", "img/panda_1.webp", "img/prague_5.webp", "img/chambord4.webp", "img/c75.webp", "img/g17.webp", "img/sydney9.webp", "img/c66.webp", "img/iguazu9.webp", "img/pise4.webp", "img/hawa3.webp", "img/everest2.webp", "img/roumanie_2.webp", "img/santorini_6.webp", "img/dolomites0.webp", "img/annecy3.webp", "img/alsace_1.webp", "img/bgkop_8.webp", "img/goldengate4.webp", "img/veliko0.webp", "img/g22.webp", "img/cite8.webp", "img/plovdiv2.webp", "img/kinkaku1.webp", "img/victoria7.webp", "img/inde_0.webp", "img/g11.webp", "img/moraine7.webp", "img/carcassonne5.webp", "img/maldives2.webp", "img/matriochka0.webp", "img/interlaken7.webp", "img/chenonceau7.webp", "img/baobab2.webp", "img/kinderdijk_6.webp", "img/c92.webp", "img/holi6.webp", "img/c2.webp", "img/lavande_5.webp", "img/basile9.webp", "img/bgn_7.webp", "img/torres2.webp", "img/bulgcost_4.webp", "img/antelope3.webp", "img/flamenco_3.webp", "img/c1.webp", "img/machu2.webp", "img/chat_2.webp", "img/parthenon2.webp", "img/c84.webp", "img/etretat_8.webp", "img/g16.webp", "img/positano_0.webp", "img/petra1.webp", "img/alhambra7.webp", "img/montgolf_7.webp", "img/bglac_7.webp", "img/c94.webp", "img/amsterdam_0.webp", "img/renard_6.webp", "img/balidanse_5.webp", "img/rothenburg3.webp", "img/g14.webp", "img/fushimi3.webp", "img/chichen8.webp", "img/moher2.webp", "img/muraille5.webp", "img/g50.webp", "img/toscane_1.webp", "img/balidanse_0.webp", "img/dubrovnik8.webp", "img/baobab0.webp", "img/neusch1.webp", "img/kinderdijk_9.webp", "img/belogradchik1.webp", "img/newyork8.webp", "img/g34.webp", "img/chillon4.webp", "img/seville_4.webp", "img/geisha1.webp", "img/tulipes_0.webp", "img/c87.webp", "img/nyhavn4.webp", "img/chenonceau0.webp", "img/kukeri_4.webp", "img/lofoten_2.webp", "img/watarun4.webp", "img/florence2.webp", "img/g21.webp", "img/rila5.webp", "img/c97.webp", "img/g23.webp", "img/bigben0.webp", "img/g51.webp", "img/chefchaouen2.webp", "img/seljalandsfoss3.webp", "img/colmar2.webp", "img/etretat_7.webp", "img/colisee5.webp", "img/roumanie0.webp", "img/himeji6.webp", "img/cappadoce_0.webp", "img/plitvice1.webp", "img/mexique_5.webp", "img/bran2.webp", "img/riquewihr_6.webp"]};</script>
+<script src="offline.js"></script>
+</body>
+</html>
