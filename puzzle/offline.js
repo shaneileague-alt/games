@@ -17,6 +17,8 @@
     let done = all - todo.length;
     const worker = async () => { for (let f; f = todo.shift();) { const r = await fetch(f); if (!r.ok) throw Error(f); await box.put(f, r); say(`Saving for offline play: ${Math.round(++done / all * 100)}%`); } };
     await Promise.all([worker(), worker(), worker(), worker()]);
+    const keepSet = new Set(files.map(f => new URL(f, location).pathname));   // images retirées du jeu : libérer la place
+    for (const r of await box.keys()) if (!keepSet.has(new URL(r.url).pathname)) await box.delete(r);
     let first = true; try { first = !localStorage.getItem(KEY); localStorage.setItem(KEY, 1); } catch { }
     say(first ? 'Ready! You can play without internet.' : '');
     setTimeout(() => say(''), 5000);

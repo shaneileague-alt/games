@@ -1,4 +1,4 @@
-const NAME = 'puzzle', SHELL = NAME + '-074ad32868', IMG = NAME + '-img', FILES = ["./", "index.html", "style.css", "images.js", "memes.js", "jeu.js", "offline.js", "manifest.webmanifest", "icon-180.png"];
+const NAME = 'puzzle', SHELL = NAME + '-faadbac200', IMG = NAME + '-img', FILES = ["./", "index.html", "style.css", "images.js", "memes.js", "jeu.js", "offline.js", "manifest.webmanifest", "icon-180.png"];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(NAME + '-') && k !== SHELL && k !== IMG).map(k => caches.delete(k)))).then(() => clients.claim())));
 addEventListener('fetch', e => {

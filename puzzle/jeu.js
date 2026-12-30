@@ -12,8 +12,8 @@ const level = p => p.cols * p.rows > 112 ? 2 : DIFFS.findIndex(d => d.c * d.r ==
 const HARD_EVERY = 5;                           // un niveau corsé tous les 5
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const src = i => `img/${IMAGES[i].f}.webp`;
-// minis.webp : les miniatures dans l'ordre des IMAGES, 10 par ligne
-const miniCss = i => `background-image:url(minis.webp);background-size:1000% ${Math.ceil(IMAGES.length / 10) * 100}%;background-position:${i % 10 / 9 * 100}% ${Math.floor(i / 10) / (Math.ceil(IMAGES.length / 10) - 1) * 100}%`;
+// minis2.webp : les miniatures dans l'ordre des IMAGES, 10 par ligne
+const miniCss = i => `background-image:url(minis2.webp);background-size:1000% ${Math.ceil(IMAGES.length / 10) * 100}%;background-position:${i % 10 / 9 * 100}% ${Math.floor(i / 10) / (Math.ceil(IMAGES.length / 10) - 1) * 100}%`;
 
 /* ---------- sauvegarde ---------- */
 const KEY = 'puzzle-cartes-1';
@@ -22,7 +22,13 @@ const OLD46 = 'g31 g32 g33 g34 g35 g50 g51 g21 g23 g22 g24 g25 g27 g30 g17 g14 g
 let S = { ...EMPTY }, canSave = true;
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 S.diff = Math.min(S.diff, DIFFS.length - 1);   // Expert n'existe plus
-if (S.cur) { S.cur.f ||= OLD46[S.cur.img]; S.cur.img = IMAGES.findIndex(m => m.f === S.cur.f); if (S.cur.img < 0) S.cur = null; }
+// images changées le 30/12/2026 : m.o = l'ancienne image du même niveau ; ce qui était gagné ou commencé avec elle le reste avec la nouvelle
+if (S.cur) S.cur.f ||= OLD46[S.cur.img];
+for (const m of IMAGES) if (m.o) {
+  if (S.done[m.o]) { S.done[m.f] ||= S.done[m.o]; if (m.o in S.medal) S.medal[m.f] ??= S.medal[m.o]; delete S.done[m.o]; delete S.medal[m.o]; }
+  if (S.cur?.f === m.o) S.cur.f = m.f;
+}
+if (S.cur) { S.cur.img = IMAGES.findIndex(m => m.f === S.cur.f); if (S.cur.img < 0) S.cur = null; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; } catch { canSave = false; } };
 // code de sauvegarde : toute la partie en texte, à garder ou à coller sur un autre appareil. Il dépend de l'ordre des IMAGES : n'en ajouter qu'à la fin.
 const b36 = n => n.toString(36), n36 = s => parseInt(s, 36);
