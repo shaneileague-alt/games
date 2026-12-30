@@ -151,6 +151,8 @@ if (typeof document !== 'undefined') {
     const red = S.errs && v && !g.given[i] && v !== g.sol[i];
     if (v && !red) return pick(v);
     if (notes || leftOf(dig) > 0 || v === dig) put(dig);
+    // All nine placed and right: move on to the next number still missing.
+    if (!notes && !g.done && g.sol.every((s, k) => s !== dig || g.v[k] === s)) pick([1, 2, 3, 4, 5, 6, 7, 8].map(k => (dig + k - 1) % 9 + 1).find(k => leftOf(k) > 0) || dig);
   }
   function erase() { const g = G(); if (!g.done && !g.given[sel] && (g.v[sel] || (S.auto ? g.x[sel] : g.n[sel]))) { if (g.v[sel]) change(sel, 0, 0); else if (S.auto) change(sel, 0, g.n[sel], 0); else change(sel, 0, 0); } }
   function undo() { const g = G(), log = !g.done && g.undo.pop(); if (!log) return; for (const [i, v, n, x] of log) { g.v[i] = v; g.n[i] = n; g.x[i] = x || 0; } sel = log[0][0]; save(); draw(); }
@@ -222,7 +224,7 @@ if (typeof document !== 'undefined') {
     let s = d?.S;
     if (!s) try { s = JSON.parse(localStorage.getItem(KEY)); } catch { }
     S = s?.games ? s : { level: 0, games: [null, null, null], errs: true };
-    S.won ||= {}; S.play ||= {}; S.auto ??= true; S.seen ||= 0;
+    S.won ||= {}; S.play ||= {}; S.auto ??= true; S.quick ??= true; S.seen ||= 0;
     $('see').hidden = !HAS;
     if (HAS) for (const g of S.games) if (g?.done && g.m === undefined) giveMemes(g);
     for (const g of [...S.games, ...Object.values(S.play)]) if (g) g.x ||= Array(81).fill(0);
