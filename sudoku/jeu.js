@@ -58,7 +58,7 @@ if (typeof module !== 'undefined') module.exports = { generate, solve, simple, U
 // --- Screen ---
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id), KEY = 'sudoku-1';
-  let S, sel = 40, notes = false;
+  let S, sel = 40, notes = false, dig = 1;   // dig: number picked in quick mode, 0 = eraser
   const G = () => S.games[S.level];
   const levelOf = num => num <= 200 ? 0 : num <= 400 ? 1 : num <= 500 ? 2 : 3, FIRST = [1, 201, 401, 501];
   const fresh = num => { const given = [...GRIDS[num - 1]].map(Number), sol = [...given]; solve(sol, 1); return { num, given, sol, v: [...given], n: Array(81).fill(0), x: Array(81).fill(0), undo: [], hints: 0, done: false }; };
@@ -80,22 +80,25 @@ if (typeof document !== 'undefined') {
 
   // Notes shown in an empty cell: with auto notes, every possible number except those she crossed out (g.x).
   const shown = (g, i) => S.auto ? options(g.v, i).reduce((m, v) => m | 1 << v, 0) & ~g.x[i] : g.n[i];
+  const leftOf = v => 9 - G().v.filter(x => x === v).length;
   function draw() {
-    const g = G(), cur = g.v[sel], notesOf = g.v.map((v, i) => v ? 0 : shown(g, i));
+    const g = G(), quick = S.quick, cur = quick ? dig : g.v[sel], notesOf = g.v.map((v, i) => v ? 0 : shown(g, i));
     cells.forEach((c, i) => {
       const v = g.v[i], x = i % 9, y = i / 9 | 0, wrong = v && !g.given[i] && v !== g.sol[i];
       const on = !g.done;
       c.className = [x === 2 || x === 5 ? 'r' : '', y === 2 || y === 5 ? 'b' : '', x === 8 ? 'e' : '', y === 8 ? 'f' : '', g.given[i] ? 'given' : '',
-        on && PEERS[sel].includes(i) ? 'peer' : '', on && cur && v === cur ? 'same' : '', on && i === sel ? 'sel' : '', wrong && S.errs ? 'bad' : ''].join(' ');
+        on && !quick && PEERS[sel].includes(i) ? 'peer' : '', on && cur && v === cur ? 'same' : '', on && !quick && i === sel ? 'sel' : '', wrong && S.errs ? 'bad' : ''].join(' ');
       if (v) c.textContent = v;
       else c.innerHTML = notesOf[i] ? '<i>' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<span${k === cur ? ' class="hi"' : ''}>${notesOf[i] >> k & 1 ? k : ''}</span>`).join('') + '</i>' : '';
       c.setAttribute('aria-label', `Row ${y + 1}, column ${x + 1}, ${v || 'empty'}${wrong && S.errs ? ', mistake' : ''}`);
     });
     pad.forEach((b, k) => {
-      const left = 9 - g.v.filter(v => v === k + 1).length;
+      const left = leftOf(k + 1);
       b.disabled = left <= 0 && !notes; b.lastChild.textContent = left > 0 ? left : '';
       b.setAttribute('aria-label', `${k + 1}, ${Math.max(left, 0)} left`);
+      b.setAttribute('aria-pressed', !!quick && dig === k + 1);
     });
+    $('erase').setAttribute('aria-pressed', !!quick && !dig); $('quick').setAttribute('aria-pressed', !!quick); $('board').classList.toggle('quick', !!quick);
     $('notes').setAttribute('aria-pressed', notes); $('auto').setAttribute('aria-pressed', S.auto);
     $('errs').setAttribute('aria-pressed', S.errs); $('errs').textContent = S.errs ? 'Mistakes in red: on' : 'Mistakes in red: off';
     $('num').textContent = g.num ? `${LEVELS[S.level][0]} ${g.num}` : 'Grids';
@@ -138,15 +141,26 @@ if (typeof document !== 'undefined') {
     }
     else change(sel, g.v[sel] === v ? 0 : v, 0);
   }
+  // Quick mode: pick a number, then tap every cell where it goes (or gets a note). Tapping a filled cell picks its number.
+  const pick = v => { dig = v; draw(); };
+  const firstLeft = () => [1, 2, 3, 4, 5, 6, 7, 8, 9].find(v => leftOf(v) > 0) || 1;
+  function tap(i) {
+    const g = G(), v = g.v[i]; sel = i;
+    if (!S.quick || g.done) return draw();
+    if (!dig) return erase();
+    const red = S.errs && v && !g.given[i] && v !== g.sol[i];
+    if (v && !red) return pick(v);
+    if (notes || leftOf(dig) > 0 || v === dig) put(dig);
+  }
   function erase() { const g = G(); if (!g.done && !g.given[sel] && (g.v[sel] || (S.auto ? g.x[sel] : g.n[sel]))) { if (g.v[sel]) change(sel, 0, 0); else if (S.auto) change(sel, 0, g.n[sel], 0); else change(sel, 0, 0); } }
   function undo() { const g = G(), log = !g.done && g.undo.pop(); if (!log) return; for (const [i, v, n, x] of log) { g.v[i] = v; g.n[i] = n; g.x[i] = x || 0; } sel = log[0][0]; save(); draw(); }
   function hint() {
     const g = G(); if (g.done) return;
-    if (g.v[sel] === g.sol[sel]) {
+    if (S.quick || g.v[sel] === g.sol[sel]) {
       const bad = g.v.findIndex((v, i) => v && v !== g.sol[i]), m = bad < 0 && single(g.v);
       sel = bad >= 0 ? bad : m ? m[0] : g.v.indexOf(0);
     }
-    g.hints++; change(sel, g.sol[sel], 0);
+    g.hints++; if (S.quick) dig = g.sol[sel]; change(sel, g.sol[sel], 0);
   }
   // Opens a grid; the one being played keeps its numbers in S.play until she comes back to it.
   function open(num, restart) {
@@ -157,7 +171,7 @@ if (typeof document !== 'undefined') {
     if (old && old.num && !old.done && old.num !== num) S.play[old.num] = old;
     S.games[S.level] = !restart && S.play[num] || fresh(num);
     delete S.play[num]; for (const c of cells) for (const a of c.getAnimations()) a.cancel();
-    sel = Math.max(0, G().v.indexOf(0)); notes = false; save(); draw();
+    sel = Math.max(0, G().v.indexOf(0)); notes = false; dig = firstLeft(); save(); draw();
   }
   // First grid not solved yet, from `num` on, going back to grid 1 after the last.
   const next = num => { for (let k = 0; k < GRIDS.length; k++) { const n = (num - 1 + k) % GRIDS.length + 1; if (!S.won[n]) return n; } return (num - 1) % GRIDS.length + 1; };
@@ -173,10 +187,11 @@ if (typeof document !== 'undefined') {
   }
   const toggle = () => { notes = !notes; draw(); };
 
-  $('board').onclick = e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.i; draw(); } };
-  $('pad').onclick = e => { const b = e.target.closest('[data-v]'); if (b) put(+b.dataset.v); };
+  $('board').onclick = e => { const b = e.target.closest('button'); if (b) tap(+b.dataset.i); };
+  $('pad').onclick = e => { const b = e.target.closest('[data-v]'); if (b) (S.quick ? pick : put)(+b.dataset.v); };
   $('diffs').onclick = e => { const b = e.target.closest('button'); if (b) $('all').children[b.dataset.l * 2].scrollIntoView(); };
-  $('undo').onclick = undo; $('erase').onclick = erase; $('hint').onclick = hint; $('notes').onclick = toggle;
+  $('undo').onclick = undo; $('erase').onclick = () => S.quick ? pick(0) : erase();
+  $('quick').onclick = () => { S.quick = !S.quick; dig = G().v[sel] || firstLeft(); save(); draw(); }; $('hint').onclick = hint; $('notes').onclick = toggle;
   $('auto').onclick = () => { S.auto = !S.auto; save(); draw(); };
   $('errs').onclick = () => { S.errs = !S.errs; save(); draw(); };
   $('new').onclick = showList; $('close').onclick = () => { $('list').hidden = true; };
@@ -196,7 +211,7 @@ if (typeof document !== 'undefined') {
     const x = sel % 9, y = sel / 9 | 0;
     const to = { ArrowLeft: y * 9 + (x + 8) % 9, ArrowRight: y * 9 + (x + 1) % 9, ArrowUp: (sel + 72) % 81, ArrowDown: (sel + 9) % 81 }[e.key];
     if (to !== undefined) { e.preventDefault(); sel = to; draw(); cells[sel].focus(); }
-    else if (/^[1-9]$/.test(e.key)) put(+e.key);
+    else if (/^[1-9]$/.test(e.key)) (S.quick ? pick : put)(+e.key);
     else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') erase();
     else if (e.key.toLowerCase() === 'n') toggle();
   });
@@ -211,7 +226,7 @@ if (typeof document !== 'undefined') {
     $('see').hidden = !HAS;
     if (HAS) for (const g of S.games) if (g?.done && g.m === undefined) giveMemes(g);
     for (const g of [...S.games, ...Object.values(S.play)]) if (g) g.x ||= Array(81).fill(0);
-    if (!G()) open(next(FIRST[S.level])); else { sel = Math.max(0, G().v.indexOf(0)); draw(); }
+    if (!G()) open(next(FIRST[S.level])); else { sel = Math.max(0, G().v.indexOf(0)); dig = firstLeft(); draw(); }
   };
   hot?.snapshot?.(() => ({ S }));
   if (hot?.ready) hot.ready(boot); else boot(hot?.data);
