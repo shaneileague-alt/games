@@ -102,6 +102,20 @@ if (typeof document !== 'undefined') {
     $('play').hidden = g.done; $('win').hidden = !g.done; $('board').classList.toggle('won', g.done);
     if (g.done) $('winT').textContent = `${g.num ? 'Grid ' + g.num : 'Grid'} solved` + (g.hints ? ` with ${g.hints} hint${g.hints > 1 ? 's' : ''}.` : ' without any hint!');
   }
+  // Two memes per solved grid, oldest first, in the order she solves them; g.m = first of the two, S.seen = how many were shown.
+  // Without memes.js (iPhone and offline versions) the game simply skips them.
+  const HAS = typeof MEMES !== 'undefined' && MEMES.length > 1;
+  let popTimer;
+  const giveMemes = g => { g.m = S.seen; S.seen = (S.seen + 2) % MEMES.length; };
+  const preload = () => [0, 1].forEach(k => { new Image().src = memeSrc(G().m + k); });
+  const memeSrc = i => `memes/${MEMES[i % MEMES.length]}.webp`;
+  // One meme at a time: the arrow leads to the second, then "Next grid".
+  function memes(k) {
+    clearTimeout(popTimer); $('memes').hidden = false; $('mT').textContent = `Meme ${k + 1} of 2`;
+    $('mArrow').hidden = k > 0; $('mNext').hidden = !k;
+    const b = $('m1'); b.className = ''; b.firstChild.src = memeSrc(G().m + k);
+    if (!calm.matches) b.animate([{ transform: 'scale(.6) rotate(-5deg)', opacity: 0 }, { transform: 'scale(1.04)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+  }
   function change(i, v, n, x = G().x[i]) {
     const g = G(), log = [[i, g.v[i], g.n[i], g.x[i]]];
     g.v[i] = v; g.n[i] = n; g.x[i] = x;
@@ -110,6 +124,7 @@ if (typeof document !== 'undefined') {
     if (g.v.every((x, k) => x === g.sol[k])) {
       g.done = true;
       if (g.num) S.won[g.num] = 1;
+      if (HAS) { giveMemes(g); preload(); popTimer = setTimeout(memes, 1800, 0); }
     }
     save(); draw();
     if (v) celebrate(i);
@@ -135,6 +150,7 @@ if (typeof document !== 'undefined') {
   }
   // Opens a grid; the one being played keeps its numbers in S.play until she comes back to it.
   function open(num, restart) {
+    clearTimeout(popTimer); $('memes').hidden = true;
     S.level = levelOf(num);
     const old = G();
     if (!restart && old && old.num === num && !old.done) { save(); return draw(); }
@@ -166,10 +182,13 @@ if (typeof document !== 'undefined') {
   $('new').onclick = showList; $('close').onclick = () => { $('list').hidden = true; };
   $('all').onclick = e => { const b = e.target.closest('button'); if (b) { $('list').hidden = true; open(+b.dataset.n); } };
   $('over').onclick = () => { if (G().undo.length) { $('list').hidden = true; $('ask').hidden = false; $('no').focus(); } };
-  $('again').onclick = () => open(next((G().num || FIRST[S.level] - 1) + 1));
+  $('see').onclick = () => memes(0); $('mArrow').onclick = () => memes(1); $('mBack').onclick = () => { $('memes').hidden = true; };
+  $('m1').onclick = e => e.currentTarget.classList.toggle('zoom');
+  $('again').onclick = $('mNext').onclick = () => open(next((G().num || FIRST[S.level] - 1) + 1));
   $('yes').onclick = () => { $('ask').hidden = true; open(G().num || next(FIRST[S.level]), true); }; $('no').onclick = () => { $('ask').hidden = true; };
   addEventListener('keydown', e => {
     if (!S) return;
+    if (!$('memes').hidden) { if (e.key === 'Escape') $('memes').hidden = true; return; }
     if (!$('list').hidden) { if (e.key === 'Escape') $('list').hidden = true; return; }
     if (!$('ask').hidden) { if (e.key === 'Escape') $('ask').hidden = true; return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
@@ -188,7 +207,9 @@ if (typeof document !== 'undefined') {
     let s = d?.S;
     if (!s) try { s = JSON.parse(localStorage.getItem(KEY)); } catch { }
     S = s?.games ? s : { level: 0, games: [null, null, null], errs: true };
-    S.won ||= {}; S.play ||= {}; S.auto ??= true;
+    S.won ||= {}; S.play ||= {}; S.auto ??= true; S.seen ||= 0;
+    $('see').hidden = !HAS;
+    if (HAS) for (const g of S.games) if (g?.done && g.m === undefined) giveMemes(g);
     for (const g of [...S.games, ...Object.values(S.play)]) if (g) g.x ||= Array(81).fill(0);
     if (!G()) open(next(FIRST[S.level])); else { sel = Math.max(0, G().v.indexOf(0)); draw(); }
   };

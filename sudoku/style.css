@@ -53,3 +53,11 @@ h1{font-size:24px;flex:1;padding-left:4px}
 #more{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #34373a;padding-top:4px}
 #more button{min-height:44px;font-size:15px;color:var(--soft)}
 @media(min-height:760px){#pad button{height:62px}}
+#win{display:flex;flex-direction:column;align-items:center}#see{margin-top:10px}
+#memes{position:fixed;inset:0;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+#memes>button{display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+#memes img{width:100%;height:100%;object-fit:contain;display:block}
+#mT{text-align:center;font-size:20px}#mArrow{display:grid;place-items:center}#mArrow[hidden]{display:none}
+#memes>div{display:flex;justify-content:center;align-items:center;gap:10px}
+#memes .zoom{position:fixed;inset:0;z-index:1;background:var(--bg);display:block;overflow:auto}
+#memes .zoom img{height:auto;min-height:100%;max-width:900px;margin:auto}

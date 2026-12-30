@@ -24,11 +24,12 @@
   const run = () => keep().catch(() => { say(navigator.onLine ? '' : 'Connect once to finish saving the game.'); setTimeout(() => say(''), 5000); });
 
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
-  if (ios && !app) {
+  let seen = false; try { seen = !!localStorage.getItem(name + '-tip'); } catch { }
+  if (ios && !app && !seen) {
     const tip = document.createElement('div');
     tip.style.cssText = css + 'bottom:max(12px,env(safe-area-inset-bottom));width:min(100vw - 24px,380px);background:#eceae5;color:#1d1e20;padding:16px;border-radius:16px;box-shadow:0 8px 40px #000c;text-align:center';
-    tip.innerHTML = '<b style="font-size:18px">Get the game on your phone</b><br>1. Tap <b>Share</b> <svg viewBox="0 0 24 24" style="width:20px;height:20px;vertical-align:-4px;fill:none;stroke:#2559a8;stroke-width:2"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg> in Safari<br>2. Tap <b>Add to Home Screen</b><br>3. Open the game with its new icon<br><button style="margin-top:12px;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:#1d1e20;color:#fff;font:inherit">Just play here</button>';
-    tip.querySelector('button').onclick = () => { tip.remove(); run(); };
+    tip.innerHTML = '<b style="font-size:18px">Get the game on your phone</b><br>1. Tap <b>Share</b> <svg viewBox="0 0 24 24" style="width:20px;height:20px;vertical-align:-4px;fill:none;stroke:#2559a8;stroke-width:2"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg>' + (/CriOS/.test(navigator.userAgent) ? ', next to the address' : ' in Safari') + '<br>2. Tap <b>Add to Home Screen</b><br>3. Open the game with its new icon<br><button style="margin-top:12px;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:#1d1e20;color:#fff;font:inherit">Just play here</button>';
+    tip.querySelector('button').onclick = () => { try { localStorage.setItem(name + '-tip', 1); } catch { } tip.remove(); run(); };
     document.body.append(tip);
   } else run();
 }

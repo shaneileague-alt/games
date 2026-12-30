@@ -1,6 +1,6 @@
 'use strict';
 /* Puzzle en cartes. IMAGES vient de images.js : [{f,t,a,l,p}] = fichier, titre, auteur, licence, page source, dans l'ordre des niveaux.
-   MEMES vient de memes.js : noms de fichiers, du plus ancien au plus récent ; le n-ième s'affiche après le niveau n. */
+   MEMES vient de memes.js : noms de fichiers, du plus ancien au plus récent ; deux par niveau (memesOf). */
 {
 const $ = id => document.getElementById(id);
 const DIFFS = [
@@ -303,7 +303,7 @@ async function win(me) {
   const im = IMAGES[P.img], t = `${Math.floor(sec / 60)} min ${String(sec % 60).padStart(2, '0')} s`;
   S.done[im.f] = Math.min(S.done[im.f] || 1e9, sec);
   const m = isHard(P.img) || (!P.replay && isHard(P.lvl)) ? 3 : level(P); S.medal[im.f] = Math.max(m, S.medal[im.f] ?? -1);
-  if (!P.replay) { S.lvl = after(P.lvl); S.cur = null; S.due = MEMES[P.lvl] ? P.lvl + 1 : 0; if (S.due) new Image().src = memeSrc(P.lvl); }
+  if (!P.replay) { S.lvl = after(P.lvl); S.cur = null; S.due = MEMES.length ? P.lvl + 1 : 0; if (S.due) for (const i of memesOf(P.lvl)) new Image().src = memeSrc(i); }
   save();
   $('wTitle').textContent = im.t; $('wInfo').textContent = `${P.pos.length} pieces, ${t}, ${P.moves} move${P.moves > 1 ? 's' : ''}${P.hints ? `, ${P.hints} hint${P.hints > 1 ? 's' : ''}` : ''}`;
   $('wMedal').style.backgroundImage = `var(--m${m})`; $('wMedal').setAttribute('aria-label', MEDALS[m]);
@@ -396,15 +396,19 @@ $('play').onclick = () => {
 $('back').onclick = () => { if (grp.G.length > 1) store(); else if (!P.replay && S.due && !$('win').hidden) return meme(); home(); };
 $('next').onclick = () => P.replay ? (from === 'gallery' ? gallery() : home()) : nextLevel();
 
-/* ---------- le mème gagné ---------- */
+/* ---------- les deux mèmes gagnés : jusqu'au niveau 78, le n-ième et celui 78 plus loin (inchangé, pour garder ceux déjà gagnés) ;
+   ensuite les deux suivants. Aucun doublon sur les 150 niveaux ---------- */
+const memesOf = l => (l < 78 ? [l, l + 78] : [2 * l, 2 * l + 1]).map(i => i % MEMES.length);
 const nextLevel = () => start({ lvl: S.lvl, img: imageOf(S.lvl) });
 const memeSrc = i => `memes/${MEMES[i]}.webp`;
-function meme() {
-  run++; show('meme'); $('mmTitle').textContent = `Meme #${S.due}`; setMeme('mmImg', S.due - 1);
+function meme(k = 0) {   // un mème à la fois : flèche vers le deuxième, puis « Next level »
+  run++; show('meme'); setMeme('mmImg', memesOf(S.due - 1)[k]);
+  $('mmT').textContent = `Meme ${k + 1} of 2`; $('mmArrow').hidden = k > 0; $('mmNext').hidden = !k;
   if (!calm) $('mmImg').animate([{ transform: 'scale(.6) rotate(-5deg)', opacity: 0 }, { transform: 'scale(1.04)', opacity: 1, offset: .7 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
 }
 function setMeme(id, i) { const m = $(id); m.classList.remove('wide'); m.src = memeSrc(i); m.alt = `Meme #${i + 1}`; m.parentElement.scrollTop = 0; }
-$('mmImg').onclick = $('vImg').onclick = e => e.target.classList.toggle('wide');   // toucher pour agrandir
+$('vImg').onclick = $('mmImg').onclick = e => e.target.classList.toggle('wide');   // toucher pour agrandir
+$('mmArrow').onclick = () => meme(1);
 $('mmNext').onclick = () => { S.due = 0; save(); nextLevel(); };
 
 /* ---------- galerie ---------- */
@@ -423,8 +427,9 @@ function gallery() {
 }
 function memeGrid() {
   const g = $('gGrid'); g.textContent = ''; let n = 0;
+  const got = new Set(); for (let l = 0; l < Math.max(IMAGES.length, S.lvl); l++) if (wonLvl(l)) memesOf(l).forEach(i => got.add(i));
   MEMES.forEach((_, i) => {
-    if (wonLvl(i)) {
+    if (got.has(i)) {
       n++; const b = document.createElement('button'), m = document.createElement('img'); m.loading = 'lazy'; m.src = memeSrc(i); m.alt = `Meme #${i + 1}`; b.append(m);
       b.onclick = () => { setMeme('vImg', i); $('vText').textContent = `Meme #${i + 1}`; $('vPlay').hidden = true; $('viewer').hidden = false; }; g.append(b);
     } else { const c = document.createElement('i'); c.className = 'back red'; g.append(c); }
@@ -468,5 +473,5 @@ document.addEventListener('visibilitychange', () => {
 });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); });
 window.JEU = { toCode, fromCode, imageOf, links, groups, moveGroup, clampMove, deal, hintMove, DIFFS, get etat() { return { P, S, busy, groupes: grp?.G.length }; } };
-save(); if (S.due && MEMES[S.due - 1]) meme(); else home();
+save(); if (S.due && MEMES.length) meme(); else home();
 }
